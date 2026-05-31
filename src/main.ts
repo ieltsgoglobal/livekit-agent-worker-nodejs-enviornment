@@ -46,17 +46,6 @@ export default defineAgent<ProcessUserData>({
       },
     });
 
-    // Start the session, which initializes the voice pipeline and warms up the models
-    await session.start({
-      agent: new Agent(),
-      room: ctx.room,
-      inputOptions: {
-        // ai-coustics QUAIL audio enhancement for noise cancellation
-        // Works for both WebRTC and telephony (SIP) participants
-        noiseCancellation: audioEnhancement({ model: 'quailVfS' }),
-      },
-    });
-
     // // Add a virtual avatar to the session, if desired
     // // For other providers, see https://docs.livekit.io/agents/models/avatar/
     // const avatar = new anam.AvatarSession({
@@ -70,6 +59,22 @@ export default defineAgent<ProcessUserData>({
 
     // Join the room and connect to the user
     await ctx.connect();
+
+    // Get agent-type form metadata
+    const participant = [...ctx.room.remoteParticipants.values()][0];
+    if (!participant) throw new Error('No participant found')
+    const { agentType } = JSON.parse(participant.info.metadata || '{}');
+
+    // Start the session, which initializes the voice pipeline and warms up the models
+    await session.start({
+      agent: new Agent(agentType),
+      room: ctx.room,
+      inputOptions: {
+        // ai-coustics QUAIL audio enhancement for noise cancellation
+        // Works for both WebRTC and telephony (SIP) participants
+        noiseCancellation: audioEnhancement({ model: 'quailVfS' }),
+      },
+    });
 
     // Greet the user on joining
     session.generateReply({
