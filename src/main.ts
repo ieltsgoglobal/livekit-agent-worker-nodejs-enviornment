@@ -61,7 +61,7 @@ export default defineAgent<ProcessUserData>({
     await ctx.connect();
 
     // Get agent-type form metadata
-    const participant = [...ctx.room.remoteParticipants.values()][0];
+    const participant = await ctx.waitForParticipant();
     if (!participant) throw new Error('No participant found')
     const { agentType } = JSON.parse(participant.info.metadata || '{}');
 
