@@ -44,6 +44,13 @@ export default defineAgent<ProcessUserData>({
         // Allow the LLM to generate a response while waiting for the end of turn
         preemptiveGeneration: true,
       },
+
+      // added additionaly
+      turnHandling: {
+        interruption: {
+          enabled: false,
+        },
+      }
     });
 
     // // Add a virtual avatar to the session, if desired
