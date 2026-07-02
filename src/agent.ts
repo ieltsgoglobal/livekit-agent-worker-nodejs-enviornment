@@ -1,5 +1,5 @@
 import { inference, voice } from '@livekit/agents';
-import { study_abroabd_counselor_general_prompt } from './agents-configs/study-abroad-counselor';
+import { study_abroabd_counselor_tools, study_abroabd_counselor_general_prompt } from './agents-configs/study-abroad-counselor';
 import { ielts_speaking_partner_prompt } from './agents-configs/ielts-speaking-partner';
 
 export type AgentType = 'study-abroad-counselor' | 'ielts-speaking-partner';
@@ -15,6 +15,8 @@ export class Agent extends voice.Agent {
       instructions: AGENT_PROMPTS[agentType],
 
       llm: new inference.LLM({ model: 'openai/gpt-5.2-chat-latest' }),
+
+      ...(agentType === 'study-abroad-counselor' ? { tools: study_abroabd_counselor_tools } : {}), // adds study-abroad counselor tools on runtime
 
       // To add tools, specify `tools` in the constructor.
       // Here's an example that adds a simple weather tool.

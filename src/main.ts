@@ -83,6 +83,21 @@ export default defineAgent<ProcessUserData>({
       },
     });
 
+    // =============================================================================
+    // ====================== END CALL AFTER 10 MINS ===============================
+    // =============================================================================
+
+    const endCallTimer = setTimeout(() => {
+      session.generateReply({ instructions: 'The 10-minute call limit has been reached. Briefly summarize the next step, say goodbye naturally, and end the conversation now.' });
+      session.shutdown({ drain: true, reason: '10-minute call limit reached' });
+    }, (10 * 60 * 1000));
+
+    ctx.addShutdownCallback(async () => { clearTimeout(endCallTimer) });
+
+    // =============================================================================
+    // =============================================================================
+    // =============================================================================
+
     // Greet the user on joining
     session.generateReply({
       instructions: 'Greet the user in a helpful and friendly manner.',
